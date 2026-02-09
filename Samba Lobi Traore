@@ -1,0 +1,685 @@
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Music, Zap, BookOpen, ArrowRight, Instagram, Heart, Gift, Check, AlertCircle } from 'lucide-react';
+
+export default function SambaLobiPortfolio() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [selectedService, setSelectedService] = useState(null);
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState('');
+
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (id) => {
+    setIsMenuOpen(false);
+    const element = document.getElementById(id);
+    element?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const services = [
+    {
+      id: 'guitare',
+      icon: <Music size={40} />,
+      title: 'Cours de Guitare',
+      desc: 'Enseignement personnalisé pour tous les niveaux',
+      price: '15 000 - 50 000 FCFA',
+      priceUSD: 25,
+      details: 'Sessions de 1h adaptées à ton niveau (débutant, amateur, professionnel)',
+      features: ['Apprentissage personnalisé', 'Tous les styles', 'Support pédagogique', 'Flexibilité']
+    },
+    {
+      id: 'mao',
+      icon: <Zap size={40} />,
+      title: 'Production Musicale (MAO)',
+      desc: 'Composition, arrangement et production complète',
+      price: '50 000 - 200 000 FCFA',
+      priceUSD: 100,
+      details: 'Service complet de production avec Logic Pro X et Ableton',
+      features: ['Composition', 'Arrangement', 'Enregistrement', 'Mixage']
+    },
+    {
+      id: 'album',
+      icon: <Gift size={40} />,
+      title: 'Aide Réalisation Album',
+      desc: 'Programme complet pour sortir ton album',
+      price: 'À discuter',
+      priceUSD: 300,
+      details: 'Accompagnement total du projet : de la composition au mastering',
+      features: ['Direction artistique', 'Production', 'Mixage & Mastering', 'Conseils distribution']
+    }
+  ];
+
+  const paymentMethods = [
+    { id: 'wave', name: 'Wave Sn', icon: '📱', number: '+221 78 380 73 47', type: 'mobile' },
+    { id: 'orange', name: 'Orange Money', icon: '💰', number: '+221 78 380 73 47', type: 'mobile' },
+    { id: 'stripe', name: 'Carte Bancaire (Stripe)', icon: '💳', type: 'stripe', secure: true },
+  ];
+
+  const handleStripePayment = async (e) => {
+    e.preventDefault();
+    setIsProcessing(true);
+    setPaymentMessage('⏳ Traitement en cours... Redirige vers Stripe');
+    
+    // Simulation du paiement Stripe
+    setTimeout(() => {
+      setPaymentMessage('✅ Paiement réussi ! Tu recevras une confirmation par email.');
+      setIsProcessing(false);
+      // Réinitialiser après 3 secondes
+      setTimeout(() => {
+        setSelectedService(null);
+        setSelectedPayment(null);
+        setShowPaymentForm(false);
+        setPaymentMessage('');
+      }, 3000);
+    }, 2000);
+  };
+
+  return (
+    <div className="min-h-screen" style={{ backgroundColor: '#0a0a0a', color: '#f5f5f5' }}>
+      {/* Navigation */}
+      <nav className="fixed w-full top-0 z-50" style={{ 
+        backgroundColor: 'rgba(10, 10, 10, 0.95)',
+        backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid rgba(220, 38, 38, 0.3)'
+      }}>
+        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="text-2xl font-bold" style={{ color: '#dc2626' }}>
+            SAMBA LOBI
+          </div>
+          
+          {/* Desktop Menu */}
+          <div className="hidden md:flex gap-8">
+            {['services', 'bio', 'portfolio', 'contact'].map(item => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item)}
+                className="uppercase text-sm font-semibold tracking-wider hover:text-red-500 transition-colors duration-300"
+              >
+                {item === 'portfolio' ? 'Portfolio' : item === 'bio' ? 'Biographie' : item === 'services' ? 'Services' : 'Contact'}
+              </button>
+            ))}
+          </div>
+
+          {/* Instagram Icon */}
+          <a 
+            href="https://www.instagram.com/traoresambalobi/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="hidden md:flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 hover:shadow-lg"
+            style={{ backgroundColor: 'rgba(220, 38, 38, 0.1)', border: '1px solid rgba(220, 38, 38, 0.3)' }}
+          >
+            <Instagram size={20} style={{ color: '#dc2626' }} />
+          </a>
+
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden border-t" style={{ borderColor: 'rgba(220, 38, 38, 0.3)', backgroundColor: 'rgba(10, 10, 10, 0.98)' }}>
+            <div className="px-6 py-4 flex flex-col gap-4">
+              {['services', 'bio', 'portfolio', 'contact'].map(item => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item)}
+                  className="text-left hover:text-red-500 transition-colors"
+                >
+                  {item === 'portfolio' ? 'Portfolio' : item === 'bio' ? 'Biographie' : item === 'services' ? 'Services' : 'Contact'}
+                </button>
+              ))}
+              <a 
+                href="https://www.instagram.com/traoresambalobi/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors"
+              >
+                <Instagram size={20} /> Instagram
+              </a>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section */}
+      <section className="pt-32 pb-20 px-6 relative overflow-hidden">
+        <div 
+          className="absolute inset-0 opacity-30" 
+          style={{
+            background: 'radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.1) 0%, transparent 50%)',
+            pointerEvents: 'none'
+          }}
+        />
+        
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="grid md:grid-cols-2 gap-12 items-center mb-12">
+            <div className="space-y-8">
+              <div>
+                <div className="text-red-500 font-semibold tracking-widest text-sm mb-4">MUSICIEN • GUITARISTE • PRODUCTEUR</div>
+                <h1 className="text-6xl md:text-7xl font-bold leading-tight mb-6 tracking-tight">
+                  Créateur<br />de <span style={{ color: '#dc2626' }}>Musique</span>
+                </h1>
+              </div>
+              
+              <p className="text-xl leading-relaxed" style={{ color: '#d1d5db' }}>
+                Compositeur et producteur passionné basé à Dakar, je crée des sons qui racontent des histoires. Du blues malien aux productions modernes, chaque projet est une exploration musicale authentique.
+              </p>
+              
+              <div className="flex gap-4 flex-wrap">
+                <button
+                  onClick={() => scrollToSection('services')}
+                  className="px-8 py-3 rounded-lg font-semibold tracking-wide transition-all duration-300 hover:shadow-lg"
+                  style={{ 
+                    backgroundColor: '#dc2626',
+                    color: '#fff',
+                    transform: 'scale(1)',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.target.style.transform = 'scale(1.05)'}
+                  onMouseLeave={(e) => e.target.style.transform = 'scale(1)'}
+                >
+                  Mes Services
+                </button>
+                <a
+                  href="https://www.instagram.com/traoresambalobi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-8 py-3 rounded-lg font-semibold tracking-wide border-2 transition-all duration-300 flex items-center gap-2"
+                  style={{ 
+                    borderColor: '#dc2626',
+                    color: '#dc2626',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Instagram size={20} /> Instagram
+                </a>
+              </div>
+            </div>
+
+            {/* Hero Image Placeholder */}
+            <div className="relative h-96 md:h-full rounded-xl overflow-hidden" style={{ backgroundColor: '#1a1a1a' }}>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <Music size={80} style={{ color: '#dc2626', opacity: 0.3, margin: '0 auto 20px' }} />
+                  <p className="text-gray-500">Musicien & Producteur</p>
+                </div>
+              </div>
+              <div 
+                className="absolute bottom-0 left-0 right-0 h-32"
+                style={{
+                  background: 'linear-gradient(to top, rgba(10,10,10,1), transparent)'
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Biographie Section */}
+      <section id="bio" className="py-20 px-6" style={{ backgroundColor: '#111111' }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-16">
+            <h2 className="text-5xl font-bold mb-4">Biographie</h2>
+            <div className="h-1 w-24" style={{ backgroundColor: '#dc2626' }} />
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Biographie Courte */}
+            <div 
+              className="md:col-span-1 p-8 rounded-xl"
+              style={{ 
+                backgroundColor: '#1a1a1a',
+                border: '1px solid rgba(220, 38, 38, 0.2)'
+              }}
+            >
+              <h3 className="text-2xl font-bold mb-6" style={{ color: '#dc2626' }}>Le Musicien</h3>
+              <p className="leading-relaxed" style={{ color: '#d1d5db' }}>
+                Fils du représentant du blues malien Lobi Traore, Samba est un guitariste et beatmaker installé à Dakar. Multi-facette, il épice le bambara blues de touches modernes. Expert en production musicale avec Logic Pro X et Ableton.
+              </p>
+            </div>
+
+            {/* Biographie Longue */}
+            <div 
+              className="md:col-span-2 p-8 rounded-xl"
+              style={{ 
+                backgroundColor: '#1a1a1a',
+                border: '1px solid rgba(220, 38, 38, 0.2)'
+              }}
+            >
+              <h3 className="text-2xl font-bold mb-4" style={{ color: '#dc2626' }}>L'Histoire</h3>
+              <div className="space-y-4 text-sm leading-relaxed" style={{ color: '#d1d5db' }}>
+                <p>
+                  Né le 5 octobre 1994 à Bamako, Samba grandit dans l'univers musical grâce à son père Lobi Traore, fondateur du bambara blues. Déterminé après le décès de son père en 2010, il apprend la guitare en autodidacte, passionné jour et nuit.
+                </p>
+                <p>
+                  Il débute dans le groupe Music Spirit, puis est repéré par Askia Modibo. Il partage la scène avec des légendes comme Oumou Sangaré, Vieux Farka Touré. En 2016, il part au Sénégal en quête de nouveaux horizons, formant le groupe Tamade avec la chanteuse Namissa.
+                </p>
+                <p>
+                  Au Sénégal, il collabore avec Coumbis Sorra et performe à l'Institut Français, Festival de Jazz de Saint-Louis. Depuis 2020, il accompagne Kya Loum, peaufine ses talents en beatmaking et production musicale, devenant ainsi producteur complet.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Faits Clés */}
+          <div className="grid md:grid-cols-2 gap-8 mt-8">
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold mb-4" style={{ color: '#dc2626' }}>Points Clés</h3>
+              {[
+                { year: '2010', event: 'Commence la guitare après le décès de son père' },
+                { year: '2010-2016', event: 'Collaborations avec artistes maliens reconnus' },
+                { year: '2016', event: 'Migration au Sénégal - Nouvel horizon' },
+                { year: '2016-2018', event: 'Groupe Tamade & Coumbis Sorra' },
+              ].map((item, i) => (
+                <div key={i} className="flex gap-4">
+                  <div style={{ color: '#dc2626', fontWeight: 'bold', minWidth: '80px' }}>{item.year}</div>
+                  <div style={{ color: '#d1d5db' }}>{item.event}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold mb-4" style={{ color: '#dc2626' }}>Collaborations Notables</h3>
+              {[
+                'Oumou Sangaré (Légende malienne)',
+                'Vieux Farka Touré (Fils de Ali Farka)',
+                'Coumbis Sorra (Artiste sénégalaise)',
+                'Kya Loum (Collaboratrice actuelle)',
+              ].map((collab, i) => (
+                <div key={i} className="flex items-center gap-3" style={{ color: '#d1d5db' }}>
+                  <Heart size={16} style={{ color: '#dc2626' }} />
+                  {collab}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Services & Payment Section */}
+      <section id="services" className="py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-16">
+            <h2 className="text-5xl font-bold mb-4">Services & Tarifs</h2>
+            <div className="h-1 w-24 mb-4" style={{ backgroundColor: '#dc2626' }} />
+            <p style={{ color: '#d1d5db' }}>Sélectionne un service et procède au paiement en toute sécurité</p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 mb-8">
+            {services.map((service, i) => (
+              <div 
+                key={i}
+                className="p-8 rounded-xl transition-all duration-300 cursor-pointer"
+                style={{ 
+                  backgroundColor: selectedService?.id === service.id ? '#dc2626' : '#1a1a1a',
+                  border: selectedService?.id === service.id ? '2px solid #dc2626' : '1px solid rgba(220, 38, 38, 0.2)',
+                  color: selectedService?.id === service.id ? '#fff' : '#f5f5f5',
+                  transform: selectedService?.id === service.id ? 'scale(1.02)' : 'scale(1)'
+                }}
+                onClick={() => {
+                  setSelectedService(service);
+                  setSelectedPayment(null);
+                  setShowPaymentForm(false);
+                }}
+                onMouseEnter={(e) => {
+                  if (selectedService?.id !== service.id) {
+                    e.currentTarget.style.backgroundColor = '#1f1f1f';
+                    e.currentTarget.style.borderColor = 'rgba(220, 38, 38, 0.5)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (selectedService?.id !== service.id) {
+                    e.currentTarget.style.backgroundColor = '#1a1a1a';
+                    e.currentTarget.style.borderColor = 'rgba(220, 38, 38, 0.2)';
+                  }
+                }}
+              >
+                <div style={{ color: selectedService?.id === service.id ? '#fff' : '#dc2626', marginBottom: '16px' }}>
+                  {service.icon}
+                </div>
+                <h3 className="text-xl font-bold mb-2">{service.title}</h3>
+                <p style={{ color: selectedService?.id === service.id ? 'rgba(255,255,255,0.8)' : '#d1d5db', marginBottom: '12px' }}>
+                  {service.desc}
+                </p>
+                <div className="text-2xl font-bold" style={{ color: selectedService?.id === service.id ? '#fff' : '#dc2626' }}>
+                  {service.price}
+                </div>
+                {selectedService?.id === service.id && (
+                  <div className="mt-6 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.2)' }}>
+                    <p className="text-sm mb-4 opacity-90">{service.details}</p>
+                    <ul className="space-y-2 text-sm">
+                      {service.features.map((feature, j) => (
+                        <li key={j} className="flex items-center gap-2">
+                          <Check size={16} />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Payment Methods */}
+          {selectedService && (
+            <div className="p-8 rounded-xl" style={{ backgroundColor: '#111111', border: '2px solid rgba(220, 38, 38, 0.3)' }}>
+              <h3 className="text-2xl font-bold mb-6">
+                💳 Sélectionne ton mode de paiement
+              </h3>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                {paymentMethods.map((method) => (
+                  <div
+                    key={method.id}
+                    className="p-4 rounded-lg cursor-pointer transition-all duration-300 text-center relative"
+                    style={{
+                      backgroundColor: selectedPayment?.id === method.id ? '#dc2626' : '#1a1a1a',
+                      border: selectedPayment?.id === method.id ? '2px solid #dc2626' : '1px solid rgba(220, 38, 38, 0.2)',
+                      color: selectedPayment?.id === method.id ? '#fff' : '#f5f5f5'
+                    }}
+                    onClick={() => {
+                      setSelectedPayment(method);
+                      if (method.type === 'stripe') {
+                        setShowPaymentForm(true);
+                      } else {
+                        setShowPaymentForm(false);
+                      }
+                    }}
+                  >
+                    {method.secure && (
+                      <div style={{ position: 'absolute', top: '8px', right: '8px', fontSize: '12px', color: '#00d084' }}>
+                        🔒 Sécurisé
+                      </div>
+                    )}
+                    <div className="text-3xl mb-2">{method.icon}</div>
+                    <div className="font-bold text-sm">{method.name}</div>
+                    {method.number && (
+                      <div className="text-xs mt-2" style={{ color: selectedPayment?.id === method.id ? 'rgba(255,255,255,0.8)' : '#9ca3af' }}>
+                        {method.number}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Wave/Orange Money Instructions */}
+              {selectedPayment && (selectedPayment.type === 'mobile') && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(220, 38, 38, 0.3)' }}>
+                    <div className="flex justify-between mb-4">
+                      <span>Service:</span>
+                      <span className="font-bold">{selectedService.title}</span>
+                    </div>
+                    <div className="flex justify-between mb-4">
+                      <span>Montant:</span>
+                      <span className="font-bold" style={{ color: '#dc2626' }}>{selectedService.price}</span>
+                    </div>
+                    <div className="flex justify-between border-t" style={{ borderColor: 'rgba(220, 38, 38, 0.2)', paddingTop: '12px' }}>
+                      <span className="font-bold">Paiement:</span>
+                      <span className="font-bold">{selectedPayment.name}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <p style={{ color: '#d1d5db', fontSize: '14px' }}>
+                      📱 <strong>À faire:</strong> Effectue le paiement via {selectedPayment.name}
+                    </p>
+                    <p style={{ color: '#d1d5db', fontSize: '14px', backgroundColor: 'rgba(220, 38, 38, 0.1)', padding: '12px', borderRadius: '8px' }}>
+                      <strong>Numéro:</strong> {selectedPayment.number}
+                    </p>
+                    <p style={{ color: '#d1d5db', fontSize: '14px' }}>
+                      ✉️ <strong>Puis:</strong> Envoie une confirmation à lobirecords@gmail.com avec ton numéro de transaction
+                    </p>
+                    <p style={{ color: '#d1d5db', fontSize: '14px' }}>
+                      ✅ <strong>Confirmation:</strong> Tu recevras une confirmation dans les 24h
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Stripe Payment Form */}
+              {selectedPayment && selectedPayment.type === 'stripe' && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(220, 38, 38, 0.3)' }}>
+                    <div className="flex justify-between mb-4">
+                      <span>Service:</span>
+                      <span className="font-bold">{selectedService.title}</span>
+                    </div>
+                    <div className="flex justify-between mb-4">
+                      <span>Montant:</span>
+                      <span className="font-bold" style={{ color: '#dc2626' }}>{selectedService.price}</span>
+                    </div>
+                    <div className="flex justify-between border-t" style={{ borderColor: 'rgba(220, 38, 38, 0.2)', paddingTop: '12px' }}>
+                      <span className="font-bold">Devise:</span>
+                      <span className="font-bold">USD (Paiement Sécurisé)</span>
+                    </div>
+                  </div>
+
+                  {showPaymentForm && (
+                    <form onSubmit={handleStripePayment} className="space-y-4 p-6 rounded-lg" style={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(220, 38, 38, 0.2)' }}>
+                      <h4 className="font-bold mb-4" style={{ color: '#dc2626' }}>Informations de Paiement</h4>
+                      
+                      <div>
+                        <label style={{ color: '#d1d5db', fontSize: '14px', marginBottom: '8px', display: 'block' }}>Nom Complet</label>
+                        <input 
+                          type="text" 
+                          placeholder="Samba Lobi Traoré" 
+                          className="w-full px-4 py-3 rounded-lg"
+                          style={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(220, 38, 38, 0.2)', color: '#fff' }}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ color: '#d1d5db', fontSize: '14px', marginBottom: '8px', display: 'block' }}>Email</label>
+                        <input 
+                          type="email" 
+                          placeholder="email@example.com" 
+                          className="w-full px-4 py-3 rounded-lg"
+                          style={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(220, 38, 38, 0.2)', color: '#fff' }}
+                          required
+                        />
+                      </div>
+
+                      <div style={{ padding: '12px', backgroundColor: 'rgba(0, 208, 132, 0.1)', border: '1px solid rgba(0, 208, 132, 0.3)', borderRadius: '8px' }}>
+                        <p style={{ color: '#00d084', fontSize: '12px', marginBottom: '8px' }}>🔒 Paiement sécurisé par Stripe</p>
+                        <p style={{ color: '#d1d5db', fontSize: '12px' }}>
+                          À cliquer sur le bouton ci-dessous, tu seras redirigé vers Stripe pour entrer les détails de ta carte de manière sécurisée. Aucune information sensible n'est stockée sur ce site.
+                        </p>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isProcessing}
+                        className="w-full py-3 rounded-lg font-bold transition-all duration-300"
+                        style={{ 
+                          backgroundColor: isProcessing ? '#999' : '#dc2626',
+                          color: '#fff',
+                          cursor: isProcessing ? 'not-allowed' : 'pointer',
+                          opacity: isProcessing ? '0.7' : '1'
+                        }}
+                      >
+                        {isProcessing ? '⏳ Traitement...' : `💳 Payer ${selectedService.price}`}
+                      </button>
+
+                      {paymentMessage && (
+                        <div style={{ padding: '12px', backgroundColor: paymentMessage.includes('✅') ? 'rgba(0, 208, 132, 0.1)' : 'rgba(220, 38, 38, 0.1)', border: `1px solid ${paymentMessage.includes('✅') ? 'rgba(0, 208, 132, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`, borderRadius: '8px' }}>
+                          <p style={{ color: paymentMessage.includes('✅') ? '#00d084' : '#dc2626', fontSize: '14px' }}>
+                            {paymentMessage}
+                          </p>
+                        </div>
+                      )}
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Portfolio Section */}
+      <section id="portfolio" className="py-20 px-6" style={{ backgroundColor: '#111111' }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-16">
+            <h2 className="text-5xl font-bold mb-4">Collaborations Récentes</h2>
+            <div className="h-1 w-24" style={{ backgroundColor: '#dc2626' }} />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {[
+              { name: 'Kya Loum', years: '2020 - Présent', role: 'Guitariste principal' },
+              { name: 'Senny Camara', years: '2022 - 2025', role: 'Collaborateur' },
+              { name: 'Kzia World', years: '2023 - 2024', role: 'Production' },
+              { name: 'Bolingo', years: '2020 - 2021', role: 'Membre fondateur' },
+              { name: 'Ali Beta', years: '2021', role: 'Collaborateur' },
+              { name: 'Vieux Farka Touré', years: '2019', role: 'Session studio' },
+            ].map((artist, i) => (
+              <div
+                key={i}
+                className="group p-8 rounded-xl transition-all duration-300"
+                style={{ 
+                  backgroundColor: '#1a1a1a',
+                  border: '1px solid rgba(220, 38, 38, 0.2)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(220, 38, 38, 0.8)';
+                  e.currentTarget.style.backgroundColor = '#1f1f1f';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(220, 38, 38, 0.2)';
+                  e.currentTarget.style.backgroundColor = '#1a1a1a';
+                }}
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="text-2xl font-bold">{artist.name}</h3>
+                    <p style={{ color: '#9ca3af', marginTop: '4px' }}>{artist.years}</p>
+                  </div>
+                  <ArrowRight size={24} style={{ color: '#dc2626', opacity: 0 }} className="group-hover:opacity-100 transition-opacity duration-300" />
+                </div>
+                <p style={{ color: '#d1d5db', marginTop: '12px' }}>{artist.role}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-12">
+            <h2 className="text-5xl font-bold mb-4">Restons en Contact</h2>
+            <div className="h-1 w-24" style={{ backgroundColor: '#dc2626' }} />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-12">
+            <div>
+              <h3 className="text-2xl font-bold mb-8">Collaborons</h3>
+              <p className="text-lg leading-relaxed mb-8" style={{ color: '#d1d5db' }}>
+                Que tu cherches une production musicale, des cours de guitare ou une collaboration artistique, je suis là pour transformer ton idée en réalité sonore.
+              </p>
+              
+              <div className="space-y-6">
+                <div>
+                  <div className="text-sm font-bold" style={{ color: '#dc2626', marginBottom: '8px' }}>TÉLÉPHONE</div>
+                  <a href="tel:+221783807347" className="text-lg hover:text-red-500 transition-colors">
+                    +221 78 380 73 47
+                  </a>
+                </div>
+                <div>
+                  <div className="text-sm font-bold" style={{ color: '#dc2626', marginBottom: '8px' }}>EMAIL</div>
+                  <a href="mailto:lobirecords@gmail.com" className="text-lg hover:text-red-500 transition-colors">
+                    lobirecords@gmail.com
+                  </a>
+                </div>
+                <div>
+                  <div className="text-sm font-bold" style={{ color: '#dc2626', marginBottom: '8px' }}>INSTAGRAM</div>
+                  <a href="https://www.instagram.com/traoresambalobi/" target="_blank" rel="noopener noreferrer" className="text-lg hover:text-red-500 transition-colors flex items-center gap-2">
+                    <Instagram size={20} /> @traoresambalobi
+                  </a>
+                </div>
+                <div>
+                  <div className="text-sm font-bold" style={{ color: '#dc2626', marginBottom: '8px' }}>ADRESSE</div>
+                  <p>Rue Ngor NG 54<br />Dakar, Sénégal</p>
+                </div>
+              </div>
+            </div>
+
+            <div 
+              className="p-8 rounded-xl"
+              style={{ 
+                backgroundColor: '#1a1a1a',
+                border: '2px solid rgba(220, 38, 38, 0.3)'
+              }}
+            >
+              <h3 className="text-2xl font-bold mb-6">Message Rapide</h3>
+              <form className="space-y-4">
+                <input 
+                  type="text" 
+                  placeholder="Ton Nom" 
+                  className="w-full px-4 py-3 rounded-lg" 
+                  style={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(220, 38, 38, 0.2)', color: '#fff' }}
+                />
+                <input 
+                  type="email" 
+                  placeholder="Ton Email" 
+                  className="w-full px-4 py-3 rounded-lg" 
+                  style={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(220, 38, 38, 0.2)', color: '#fff' }}
+                />
+                <textarea 
+                  placeholder="Message" 
+                  rows="5"
+                  className="w-full px-4 py-3 rounded-lg resize-none" 
+                  style={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(220, 38, 38, 0.2)', color: '#fff' }}
+                />
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-lg font-bold transition-all duration-300 hover:shadow-lg"
+                  style={{ 
+                    backgroundColor: '#dc2626',
+                    color: '#fff'
+                  }}
+                  onMouseEnter={(e) => e.target.style.opacity = '0.9'}
+                  onMouseLeave={(e) => e.target.style.opacity = '1'}
+                >
+                  Envoyer
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t py-12 px-6" style={{ borderColor: 'rgba(220, 38, 38, 0.2)', backgroundColor: '#0a0a0a' }}>
+        <div className="max-w-6xl mx-auto text-center" style={{ color: '#9ca3af' }}>
+          <p className="mb-4">
+            © 2025 Samba Lobi Traoré. Tous droits réservés.
+          </p>
+          <p className="text-sm mb-4">
+            Créé avec passion à Dakar 🎸 | Musicien • Producteur • Compositeur
+          </p>
+          <div className="flex justify-center gap-4">
+            <a href="https://www.instagram.com/traoresambalobi/" target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors">
+              <Instagram size={20} />
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
